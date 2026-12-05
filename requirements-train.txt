@@ -1,0 +1,10 @@
+# Training on sparky (DGX Spark, aarch64). PyTorch: install separately if `import torch`
+# fails; the policy is a small MLP, so the CPU build is fine (train with --device cpu).
+numpy
+gymnasium>=1.0
+stable-baselines3>=2.3
+tensorboard
+onnx
+onnxruntime
+matplotlib
+pandas

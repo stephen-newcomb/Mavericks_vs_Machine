@@ -1,0 +1,7 @@
+# system packages (apt): python3-gpiozero python3-lgpio python3-dev gcc i2c-tools
+# venv uses include-system-site-packages = true
+smbus2
+rpi_ws281x
+numpy
+onnxruntime
+pyzmq
