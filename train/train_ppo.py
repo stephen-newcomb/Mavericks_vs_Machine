@@ -291,12 +291,22 @@ def main():
         # =============================================================
         venv = VecNormalize(venv, norm_obs=True, norm_reward=True, clip_obs=10.0, gamma=0.995)
         model = PPO(
-            "MlpPolicy", venv, device=args.device, seed=args.seed, verbose=1,
-            n_steps=args.n_steps, batch_size=min(4096, args.n_steps * args.envs), n_epochs=10,
-            gamma=0.995, gae_lambda=0.95, clip_range=0.2,
-            learning_rate=lambda f: args.lr * max(f, 0.1),
-            ent_coef=args.ent_coef, vf_coef=0.5, max_grad_norm=0.5,
-            policy_kwargs=dict(net_arch=dict(pi=[256, 256], vf=[256, 256]), log_std_init=-1.0),
+            "MlpPolicy",                                        # ACTOR-CRITIC MLP POLICY
+            venv,
+            device=args.device,
+            seed=args.seed,
+            verbose=1,
+            n_steps=args.n_steps,                               # ROLLOUT STEPS PER ENV (512 x 32 ENVS = 16,384)
+            batch_size=min(4096, args.n_steps * args.envs),     # MINIBATCH = 4096
+            n_epochs=10,                                        # EPOCHS PER ROLLOUT = 10
+            gamma=0.995,                                        # GAMMA (DISCOUNT, ~10 S AHEAD)
+            gae_lambda=0.95,                                    # GAE LAMBDA
+            clip_range=0.2,                                     # CLIP EPSILON
+            learning_rate=lambda f: args.lr * max(f, 0.1),      # LEARNING RATE 3E-4, DECAYS TO 10%
+            ent_coef=args.ent_coef,                             # ENTROPY C_E (0.003 / 0.001)
+            vf_coef=0.5,                                        # VALUE COEF C_V
+            max_grad_norm=0.5,                                  # GRAD CLIP
+            policy_kwargs=dict(net_arch=dict(pi=[256, 256], vf=[256, 256]), log_std_init=-1.0),  # SEPARATE ACTOR + CRITIC, 256 x 256
             tensorboard_log=args.out,
         )
 
